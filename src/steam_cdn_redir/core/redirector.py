@@ -64,14 +64,22 @@ class Redirector:
         self.stats = Stats()
         self._servers: list[asyncio.AbstractServer] = []
         self._connections: set[asyncio.StreamWriter] = set()
-        self._rr = 0
         self._closed = False
+        self._static_weights = {t.key: max(0.001, float(t.weight)) for t in self.targets}
+        self._current_weights = {t.key: 0.0 for t in self.targets}
+        self._health: dict[str, dict] = {}
+        self._probe_tasks: set[asyncio.Task] = set()
+        self._last_probe_at = 0.0
+        self._probe_interval = 30.0
 
     # ------------------------------------------------------------------ life
     async def start(self) -> None:
         self._servers = []
         self._closed = False
         self.stats = Stats()
+        self._current_weights = {t.key: 0.0 for t in self.targets}
+        self._health = {}
+        self._last_probe_at = 0.0
         http_server = await asyncio.start_server(
             self._handle_client,
             host=self.host,
@@ -122,6 +130,9 @@ class Redirector:
 
     async def stop(self) -> None:
         self._closed = True
+        for task in list(self._probe_tasks):
+            task.cancel()
+        self._probe_tasks.clear()
         for writer in list(self._connections):
             try:
                 writer.close()
@@ -143,15 +154,120 @@ class Redirector:
         self._servers.clear()
 
     # --------------------------------------------------------------- request
+    def _effective_weights(self, candidates: list[CdnTarget]) -> dict[str, float]:
+        base = {t.key: self._static_weights[t.key] for t in candidates}
+        measured = {
+            t.key: float(self._health[t.key].get("mbps", 0.0))
+            for t in candidates
+            if t.key in self._health and self._health[t.key].get("ok")
+        }
+        if not measured:
+            return base
+        best = max(measured.values())
+        weights: dict[str, float] = {}
+        for t in candidates:
+            health = self._health.get(t.key)
+            if health is None:
+                weights[t.key] = base[t.key]
+            elif not health.get("ok"):
+                weights[t.key] = 0.0
+            else:
+                mbps = float(health.get("mbps", 0.0))
+                # A target below 5% of the best measured target is effectively
+                # dead for this download; keep probing so it can come back.
+                weights[t.key] = 0.0 if best > 0 and mbps < max(1.0, best * 0.05) else max(0.001, mbps)
+        if sum(weights.values()) <= 0:
+            return base
+        return weights
+
     def _pick_target(self, original_host: str) -> CdnTarget | None:
-        count = len(self.targets)
-        start = self._rr
-        self._rr = (self._rr + 1) % count
-        for offset in range(count):
-            target = self.targets[(start + offset) % count]
-            if target.host.lower() != original_host:
-                return target
-        return None
+        candidates = [t for t in self.targets if t.host.lower() != original_host]
+        if not candidates:
+            return None
+        weights = self._effective_weights(candidates)
+        total = sum(weights.values())
+        for t in candidates:
+            self._current_weights[t.key] = self._current_weights.get(t.key, 0.0) + weights[t.key]
+        best = max(candidates, key=lambda t: self._current_weights[t.key])
+        self._current_weights[best.key] -= total
+        return best
+
+    def health_snapshot(self) -> dict:
+        return {key: dict(value) for key, value in self._health.items()}
+
+    # ---------------------------------------------------------------- probes
+    def _maybe_schedule_probe(self, path: str) -> None:
+        if self._closed or not path or not path.startswith("/depot/"):
+            return
+        now = time.time()
+        if now - self._last_probe_at < self._probe_interval:
+            return
+        self._last_probe_at = now
+        task = asyncio.create_task(self._probe_all(path))
+        self._probe_tasks.add(task)
+        task.add_done_callback(self._probe_tasks.discard)
+
+    async def _probe_all(self, path: str) -> None:
+        await asyncio.gather(*(self._probe_target(t, path) for t in self.targets), return_exceptions=True)
+
+    async def _probe_target(self, target: CdnTarget, path: str) -> None:
+        started = time.perf_counter()
+        writer = None
+        try:
+            reader, writer = await asyncio.wait_for(asyncio.open_connection(target.host, 80), timeout=3)
+            request = (
+                f"GET {path} HTTP/1.1\r\n"
+                f"Host: {target.host}\r\n"
+                "Range: bytes=0-131071\r\n"
+                "Connection: close\r\n\r\n"
+            )
+            writer.write(request.encode("ascii", "ignore"))
+            await writer.drain()
+            header = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout=5)
+            status_line = header.split(b"\r\n", 1)[0]
+            status = int(status_line.split(b" ", 2)[1])
+            content_length = 0
+            for line in header.decode("latin-1").split("\r\n")[1:]:
+                if line.lower().startswith("content-length:"):
+                    try:
+                        content_length = int(line.split(":", 1)[1].strip())
+                    except ValueError:
+                        content_length = 0
+                    break
+            want = min(content_length, 131072) if content_length else 131072
+            body = await asyncio.wait_for(reader.readexactly(want), timeout=8)
+            elapsed = max(0.001, time.perf_counter() - started)
+            if status in (200, 206) and body:
+                mbps = len(body) * 8 / elapsed / 1_000_000
+                self._health[target.key] = {
+                    "ok": True,
+                    "mbps": round(mbps, 1),
+                    "status": status,
+                    "bytes": len(body),
+                    "at": time.time(),
+                }
+            else:
+                self._health[target.key] = {
+                    "ok": False,
+                    "mbps": 0.0,
+                    "status": status,
+                    "error": f"HTTP {status}",
+                    "at": time.time(),
+                }
+        except Exception as exc:
+            elapsed = max(0.001, time.perf_counter() - started)
+            self._health[target.key] = {
+                "ok": False,
+                "mbps": 0.0,
+                "error": type(exc).__name__,
+                "at": time.time(),
+            }
+        finally:
+            if writer is not None:
+                try:
+                    writer.close()
+                except Exception:
+                    pass
 
     async def _handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         self._connections.add(writer)
@@ -209,6 +325,7 @@ class Redirector:
                 parsed = urlsplit(raw_target)
                 path = parsed.path or "/"
                 original_host = headers.get("host", "").split(":", 1)[0].strip().lower()
+                self._maybe_schedule_probe(path)
                 target = self._pick_target(original_host)
                 if target is None:
                     await self._write_response(writer, b"HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")

@@ -259,6 +259,7 @@ class Service:
                 "requests": stats["requests"],
                 "errors": stats["errors"],
                 "by_target": stats["by_target"],
+                "target_health": redirector.health_snapshot() if redirector else {},
                 "recent": stats["recent"],
                 "logs": list(self._logs)[-300:],
                 "last_error": self._last_error,

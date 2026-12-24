@@ -4,7 +4,7 @@ import asyncio
 import ssl
 
 from steam_cdn_redir.core.certs import ensure_certs
-from steam_cdn_redir.core.config import TARGETS, TARGETS_BY_KEY
+from steam_cdn_redir.core.config import CdnTarget, TARGETS, TARGETS_BY_KEY
 from steam_cdn_redir.core.redirector import Redirector
 
 
@@ -26,7 +26,10 @@ async def _one_request(port: int, host: str, path: str, ssl_ctx=None, server_hos
 
 def test_redirect_round_robin_and_path():
     async def run():
-        targets = [TARGETS_BY_KEY["baishan"], TARGETS_BY_KEY["google2"]]
+        targets = [
+            CdnTarget("a", "A", "st.dl.bscstorage.net", "", weight=1.0),
+            CdnTarget("b", "B", "google2.cdn.steampipe.steamcontent.com", "", weight=1.0),
+        ]
         redirector = Redirector(targets, http_port=0, https_port=0)
         await redirector.start()
         port = redirector.http_port
@@ -86,6 +89,28 @@ def test_https_interception(tmp_path):
         assert b"302 Found" in raw
         assert headers["location"].startswith("http://st.dl.bscstorage.net/depot/1245624/chunk/abc")
         await redirector.stop()
+
+    asyncio.run(run())
+
+
+def test_slow_target_is_avoided():
+    async def run():
+        redirector = Redirector(
+            [TARGETS_BY_KEY["baishan"], TARGETS_BY_KEY["alibaba"]], http_port=0, https_port=0
+        )
+        # Before probes, static weights strongly prefer Baishan over the known
+        # slow Alibaba endpoint, but never fully deadlock the slow one.
+        picks = [redirector._pick_target("cache1-hkg1.steamcontent.com").key for _ in range(200)]
+        assert picks.count("baishan") >= 190
+        # After a probe, a 1 Mbps target against 100 Mbps is dropped entirely.
+        redirector._health["baishan"] = {"ok": True, "mbps": 100.0}
+        redirector._health["alibaba"] = {"ok": True, "mbps": 1.0}
+        picks = [redirector._pick_target("cache1-hkg1.steamcontent.com").key for _ in range(50)]
+        assert set(picks) == {"baishan"}
+        # If the best target dies, selection falls back instead of deadlocking.
+        redirector._health["baishan"] = {"ok": False, "mbps": 0.0}
+        redirector._health["alibaba"] = {"ok": True, "mbps": 5.0}
+        assert redirector._pick_target("cache1-hkg1.steamcontent.com").key == "alibaba"
 
     asyncio.run(run())
 

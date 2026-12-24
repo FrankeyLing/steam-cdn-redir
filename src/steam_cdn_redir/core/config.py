@@ -38,6 +38,7 @@ class CdnTarget:
     name: str
     host: str
     note: str
+    weight: float = 1.0
 
 
 # Targets verified in 2026-12 to serve /depot/<id>/chunk/<sha> without a CDN
@@ -47,11 +48,11 @@ class CdnTarget:
 # xz.pphimalayanrt.com, st.dl.eccdnx.com) cannot be used as redirect targets.
 # Only tokenless hosts are listed here.
 TARGETS: tuple[CdnTarget, ...] = (
-    CdnTarget("baishan", "白山云", "st.dl.bscstorage.net", "国内 CDN · 直出 206 · 免 token"),
-    CdnTarget("alibaba", "阿里云 SteamPipe", "alibaba.cdn.steampipe.steamcontent.com", "国内 CDN · 免 token（实测较慢）"),
-    CdnTarget("google2", "Google Cloud CDN", "google2.cdn.steampipe.steamcontent.com", "海外 · 免 token"),
-    CdnTarget("akamai_partner", "Akamai Partner", "steampipe-partner.akamaized.net", "海外 · 免 token"),
-    CdnTarget("akamai_kr", "Akamai KR", "steampipe-kr.akamaized.net", "海外 · 免 token"),
+    CdnTarget("baishan", "白山云", "st.dl.bscstorage.net", "国内 CDN · 直出 206 · 免 token", weight=100.0),
+    CdnTarget("alibaba", "阿里云 SteamPipe", "alibaba.cdn.steampipe.steamcontent.com", "国内 CDN · 免 token（实测很慢）", weight=0.5),
+    CdnTarget("google2", "Google Cloud CDN", "google2.cdn.steampipe.steamcontent.com", "海外 · 免 token", weight=10.0),
+    CdnTarget("akamai_partner", "Akamai Partner", "steampipe-partner.akamaized.net", "海外 · 免 token", weight=5.0),
+    CdnTarget("akamai_kr", "Akamai KR", "steampipe-kr.akamaized.net", "海外 · 免 token", weight=5.0),
 )
 TARGETS_BY_KEY = {target.key: target for target in TARGETS}
 DEFAULT_TARGET_KEYS = ("baishan",)
