@@ -1,0 +1,116 @@
+from __future__ import annotations
+
+import asyncio
+import ssl
+
+from steam_cdn_redir.core.certs import ensure_certs
+from steam_cdn_redir.core.config import TARGETS, TARGETS_BY_KEY
+from steam_cdn_redir.core.redirector import Redirector
+
+
+async def _one_request(port: int, host: str, path: str, ssl_ctx=None, server_hostname=None):
+    reader, writer = await asyncio.open_connection("127.0.0.1", port, ssl=ssl_ctx, server_hostname=server_hostname)
+    request = f"GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: keep-alive\r\n\r\n".encode()
+    writer.write(request)
+    await writer.drain()
+    raw = await reader.readuntil(b"\r\n\r\n")
+    headers = {}
+    for line in raw.decode("latin-1").split("\r\n")[1:]:
+        if ":" in line:
+            key, value = line.split(":", 1)
+            headers[key.strip().lower()] = value.strip()
+    writer.close()
+    await writer.wait_closed()
+    return raw, headers
+
+
+def test_redirect_round_robin_and_path():
+    async def run():
+        targets = [TARGETS_BY_KEY["baishan"], TARGETS_BY_KEY["google2"]]
+        redirector = Redirector(targets, http_port=0, https_port=0)
+        await redirector.start()
+        port = redirector.http_port
+        reader, writer = await asyncio.open_connection("127.0.0.1", port)
+        locations = []
+        for index in range(4):
+            path = f"/depot/1245624/chunk/sha{index}?token=old"
+            writer.write(
+                f"GET {path} HTTP/1.1\r\nHost: cache1-hkg1.steamcontent.com\r\nConnection: keep-alive\r\n\r\n".encode()
+            )
+            await writer.drain()
+            head = await reader.readuntil(b"\r\n\r\n")
+            text = head.decode("latin-1")
+            assert text.startswith("HTTP/1.1 302 Found"), text
+            assert "Connection: keep-alive" in text
+            for line in text.split("\r\n"):
+                if line.lower().startswith("location:"):
+                    locations.append(line.split(":", 1)[1].strip())
+        writer.close()
+        await writer.wait_closed()
+        targets_order = [location.split("/")[2] for location in locations]
+        assert targets_order == [
+            "st.dl.bscstorage.net",
+            "google2.cdn.steampipe.steamcontent.com",
+            "st.dl.bscstorage.net",
+            "google2.cdn.steampipe.steamcontent.com",
+        ]
+        assert locations[0].endswith("/depot/1245624/chunk/sha0")
+        assert "token=old" not in locations[0]
+        assert redirector.stats.requests == 4
+        await redirector.stop()
+
+    asyncio.run(run())
+
+
+def test_https_interception(tmp_path):
+    paths = ensure_certs(tmp_path)
+
+    async def run():
+        redirector = Redirector(
+            [TARGETS_BY_KEY["baishan"]],
+            http_port=0,
+            https_port=0,
+            tls_cert=str(paths.server_chain),
+            tls_key=str(paths.server_key),
+        )
+        await redirector.start()
+        assert redirector.https_port > 0
+        context = ssl.create_default_context(cafile=str(paths.ca_cert))
+        raw, headers = await _one_request(
+            redirector.https_port,
+            "cache1-hkg1.steamcontent.com",
+            "/depot/1245624/chunk/abc",
+            ssl_ctx=context,
+            server_hostname="cache1-hkg1.steamcontent.com",
+        )
+        assert b"302 Found" in raw
+        assert headers["location"].startswith("http://st.dl.bscstorage.net/depot/1245624/chunk/abc")
+        await redirector.stop()
+
+    asyncio.run(run())
+
+
+def test_keep_alive_throughput_smoke():
+    async def run():
+        targets = list(TARGETS)
+        redirector = Redirector(targets, http_port=0, https_port=0)
+        await redirector.start()
+        port = redirector.http_port
+
+        async def worker(count: int):
+            reader, writer = await asyncio.open_connection("127.0.0.1", port)
+            for index in range(count):
+                writer.write(
+                    f"GET /depot/1/chunk/{index} HTTP/1.1\r\nHost: cache1-hkg1.steamcontent.com\r\n\r\n".encode()
+                )
+                await writer.drain()
+                head = await reader.readuntil(b"\r\n\r\n")
+                assert b"302 Found" in head
+            writer.close()
+            await writer.wait_closed()
+
+        await asyncio.gather(*(worker(100) for _ in range(20)))
+        assert redirector.stats.requests == 2000
+        await redirector.stop()
+
+    asyncio.run(run())
