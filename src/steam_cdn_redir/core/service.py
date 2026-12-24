@@ -23,6 +23,7 @@ from .config import (
 )
 from .hosts import HostsManager, flush_dns
 from .redirector import Redirector
+from .steam_session import SteamTokenManager
 
 _LOG = logging.getLogger("steam_cdn_redir")
 
@@ -107,6 +108,11 @@ class Service:
             loop.set_exception_handler(self._loop_exception_handler)
             thread = threading.Thread(target=loop.run_forever, name="cdn-redirector", daemon=True)
             thread.start()
+            token_manager = (
+                SteamTokenManager(log=self.log)
+                if any(target.requires_token for target in self.targets)
+                else None
+            )
             redirector = Redirector(
                 self.targets,
                 host=self.bind,
@@ -114,6 +120,7 @@ class Service:
                 https_port=self.https_port,
                 tls_cert=str(certs.server_chain) if certs else None,
                 tls_key=str(certs.server_key) if certs else None,
+                token_manager=token_manager,
             )
             try:
                 future = asyncio.run_coroutine_threadsafe(redirector.start(), loop)
@@ -260,6 +267,7 @@ class Service:
                 "errors": stats["errors"],
                 "by_target": stats["by_target"],
                 "target_health": redirector.health_snapshot() if redirector else {},
+                "token_status": redirector.token_manager.status() if redirector and redirector.token_manager else {},
                 "recent": stats["recent"],
                 "logs": list(self._logs)[-300:],
                 "last_error": self._last_error,

@@ -10,6 +10,9 @@ requires-python = ">=3.11"
 dependencies = [
     "PyQt6>=6.6",
     "cryptography>=42",
+    "websockets>=12",
+    "steam>=1.4.4",
+    "protobuf>=4",
 ]
 
 [project.optional-dependencies]

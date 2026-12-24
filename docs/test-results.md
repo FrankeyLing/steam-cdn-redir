@@ -68,3 +68,22 @@ stats requests 98100 errors 0 by_target {'clngaa': 24525, 'aliyun': 24525, 'bais
 - 旧版每个 chunk 请求经过 Flask 开发服务器 + 单管道 Node.js stdin/stdout 往返。
 - 旧版所有 302 固定指向 `cdn_use.txt` 中唯一域名，单源速率可能只有约 90–100 Mbps。
 - 2026-12-24 直连日志：`xz.pphimalayanrt.com` 281–342 Mbps、`dl.steam.clngaa.com` 429 Mbps、`st.dl.eccdnx.com` 93 Mbps。
+
+## Token 型 CDN 复测（2026-12-25 01:00 左右）
+
+- 旧路径：`node-steam-user` 5.0.9 的 `getCDNAuthToken`（旧 EMsg `ClientGetCDNAuthToken = 5546`）匿名和真实账号登录均超时。
+- 真实账号 refresh token 来自 `%LOCALAPPDATA%\Steam\local.vdf` 的 `ConnectCache`，用当前用户 DPAPI + ASCII 账号名 entropy 解密，只放在内存中。
+- 现代统一服务 `ContentServerDirectory.GetCDNAuthToken#1` 返回：
+
+```text
+depot 2347770  dl.steam.clngaa.com   token len 48   fetch 206 1 byte (Range 0-0)
+depot 2347770  xz.pphimalayanrt.com   token len 75   fetch 206 1 byte
+depot 2347770  st.dl.eccdnx.com       token len 74   fetch 206 1 byte
+depot 2347770  st.dl.bscstorage.net   token len 0    fetch 206 1 byte (no token needed)
+```
+
+- `app_id` 字段使用 553850 / 1245620 / 2347770 均能取到同类 token；token 和 depot 绑定更关键。
+- 本地重定向服务集成后，请求 `/depot/2347770/chunk/950b13e9f699f9726bb2575d583690d82c3c077e` 得到：
+  - `st.dl.bscstorage.net` 无 token，HTTP 206；
+  - `dl.steam.clngaa.com` 带 `?t=...&k=...`，HTTP 206；
+  - `xz.pphimalayanrt.com` 带 `?auth_key=...`，HTTP 206。

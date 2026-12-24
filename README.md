@@ -1,7 +1,7 @@
 # Steam CDN Redirector 2.0
 
 纯 Python + PyQt6 重写的 Steam 下载 CDN 重定向工具。  
-没有 Node.js，没有 Flask，不依赖 Steam 登录；核心是 asyncio keep-alive 本地重定向服务。
+没有 Node.js，没有 Flask；使用本机已登录 Steam 客户端的 refresh token 获取 CDN token；核心是 asyncio keep-alive 本地重定向服务。
 
 ![PyQt6 界面](docs/gui.png)
 
@@ -19,44 +19,72 @@
 
 - 本地重定向服务改为 asyncio + HTTP/1.1 keep-alive，所有请求在线程池驱动的 asyncio 事件循环内处理；单机压测 **约 4,850–5,940 req/s**（旧版 Flask + Node 管道栈的耗时主要在逐 chunk 同步往返与握手，估算在百级 req/s）。
 - 支持 **多目标加权轮询**：一个 chunk 请求按权重分给多个 CDN 目标；首次 chunk 请求触发后台 128 KB Range 探测，每 30 秒复测，实测低于最佳目标 5% 的目标会被临时权重归零，避免慢目标拖垮整体速度。
-- 目标静态权重：白山云 100、Google 10、Akamai 5、阿里云 SteamPipe 0.5（实测近乎不可用），探测完成前也不会把一半请求发给慢目标。
+- 目标静态权重：白山云 100、金山云/阿里云/eccdnx 100、Google 10、Akamai 5、阿里云 SteamPipe 0.5（实测近乎不可用）。
 - 支持 **智能模式**：国内 CDN 源保持直连，只拦截境外 / SteamCache 源；Steam 原生多源并行不受影响。
 - 支持 **强制模式**：所有 CDN 源都重定向到所选目标。
+- 支持 **token 型 CDN**：从本机 Steam 客户端登录状态读取 refresh token，通过 CM 统一服务为每个 depot/host 申请 CDN token，并拼到 302 重定向的 URL 上。
 
-## 2026 年的一个现实变化
+## Token 型 CDN（2026-12 实测可用）
 
-旧版通过 Node.js 的 `node-steam-user` 匿名登录 Steam CM，调用 `ClientGetCDNAuthToken` 获取 `dl.steam.clngaa.com` / `xz.pphimalayanrt.com` 等需要 token 的 CDN 凭证。
+旧版通过 Node.js 的 `node-steam-user` 匿名登录 Steam CM，发送的是旧 EMsg `ClientGetCDNAuthToken (5546)`。2026-12 实测这个旧消息不再被 CM 回复，所以匿名客户端和旧版 `steam-user` 全部超时——**问题不在 token 本身，而在调用了过时的消息**。
 
-2026-12 实测：
+现代 Steam 使用统一服务：
 
-- 本仓库自带的 `node-steam-user` 5.0.9（原项目依赖）匿名登录成功后，`getCDNAuthToken()` 三个 CDN 全部 `Request timed out`。
-- 纯 Python 的 WebSocket CM 客户端也验证了同样结果：匿名登录 `EResult.OK`，`ClientGetCDNAuthToken` 无响应。
-- 旧版依赖的 token 型目标（新流云 `dl.steam.clngaa.com`、阿里云 `xz.pphimalayanrt.com`、白山 `st.dl.eccdnx.com`）无法再由第三方客户端强制指定。
+```text
+ContentServerDirectory.GetCDNAuthToken#1
+```
 
-因此新版只用**免 token 的 CDN 主机**作为重定向目标：
+新版 `core/steam_session.py` 做了和 Steam 客户端同样的事：
 
-| 目标 | 主机 | 说明 |
+1. 读取 `%LOCALAPPDATA%\Steam\local.vdf` 的 `ConnectCache`（Steam 记住的 refresh token）；
+2. 用当前 Windows 用户的 DPAPI + 账号名作为 entropy 解密（只读、只在内存中）；
+3. 用该 refresh token 通过 WebSocket 登录 Steam CM；
+4. 以 `ServiceMethodCallFromClient` 调用 `ContentServerDirectory.GetCDNAuthToken#1`；
+5. 把返回的 `?t=...&k=...` / `?auth_key=...` / `?expiration_time=...&token=...` 拼到目标 CDN 的 302 URL 上。
+
+实测用本机 Steam 登录凭据拿到 token 后：
+
+| 目标 | 主机 | token 后的 chunk 请求 |
 | --- | --- | --- |
-| 白山云 | `st.dl.bscstorage.net` | 国内，直接 206 返回，默认目标 |
-| 阿里云 SteamPipe | `alibaba.cdn.steampipe.steamcontent.com` | 国内，免 token，实测较慢 |
-| Google Cloud CDN | `google2.cdn.steampipe.steamcontent.com` | 海外，免 token |
-| Akamai Partner | `steampipe-partner.akamaized.net` | 海外，免 token |
-| Akamai KR | `steampipe-kr.akamaized.net` | 海外，免 token |
+| 金山云 / 新流云 | `dl.steam.clngaa.com` | HTTP 206 |
+| 阿里云 | `xz.pphimalayanrt.com` | HTTP 206 |
+| 白山云 eccdnx | `st.dl.eccdnx.com` | HTTP 206 |
+| 白山云 | `st.dl.bscstorage.net` | 不需要 token，HTTP 206 |
 
-> 说明：`dl.steam.clngaa.com`、`xz.pphimalayanrt.com`、`st.dl.eccdnx.com` 仍保留在“智能模式”的国内白名单里（保持直连，不拦截），但不能再作为强制重定向目标。
+安全说明：
+
+- refresh token 和 CDN token 只保存在内存中，不写入日志、不写入项目文件；
+- 读取的 `local.vdf` 仅只读；
+- 如果 Steam 没有登录或没有可解密凭据，需要 token 的目标会自动跳过，仍可使用免 token 的白山云目标；
+- 只建议在本人 Windows 账户下运行，因为它使用当前用户的 DPAPI 解密本机 Steam 登录缓存。
+
+## 目标列表
+
+| 目标 key | 名称 | 主机 | 需要 token |
+| --- | --- | --- | --- |
+| `baishan` | 白山云 | `st.dl.bscstorage.net` | 否 |
+| `clngaa` | 金山云 / 新流云 | `dl.steam.clngaa.com` | 是 |
+| `aliyun` | 阿里云 | `xz.pphimalayanrt.com` | 是 |
+| `eccdnx` | 白山云 eccdnx | `st.dl.eccdnx.com` | 是 |
+| `alibaba` | 阿里云 SteamPipe | `alibaba.cdn.steampipe.steamcontent.com` | 否（实测很慢） |
+| `google2` | Google Cloud CDN | `google2.cdn.steampipe.steamcontent.com` | 否 |
+| `akamai_partner` | Akamai Partner | `steampipe-partner.akamaized.net` | 否 |
+| `akamai_kr` | Akamai KR | `steampipe-kr.akamaized.net` | 否 |
+
+默认启用 `baishan`、`clngaa`、`aliyun`；探测后按实测速度加权。
 
 ## 工作模式
 
 ### 智能模式（默认，推荐）
 
-- 国内 CDN 白名单（`dl.steam.clngaa.com`、`xz.pphimalayanrt.com`、`st.dl.eccdnx.com`、`st.dl.bscstorage.net`、`alibaba...`、Steam China 等）保持直连。
-- 只把境外 CDN 和 SteamCache（`cacheN-*.steamcontent.com`）重定向到所选免 token 目标。
+- 国内 CDN 白名单（`dl.steam.clngaa.com`、`xz.pphimalayanrt.com`、`st.dl.eccdnx.com`、`st.dl.bscstorage.net`、Steam China 等）保持直连。
+- 只把境外 CDN 和 SteamCache（`cacheN-*.steamcontent.com`）重定向到所选目标。
 - Steam 原生多源并行完整保留；如果 Steam 已经选了国内源，重定向器收到 0 个请求，速度与直连一致。
 
 ### 强制模式
 
 - 所有 Steam CDN 源（包括国内源）都解析到 `127.0.0.1`，由本地服务 302 到所选目标。
-- 多选目标时按请求轮询。
+- 多选目标时按权重和健康探测结果选择；需要 token 的目标会在 302 前拼上当前 depot 的 CDN token。
 - 适合验证“强制锚定”行为；实际速度取决于所选目标 CDN 的当前质量。
 
 ## 架构
@@ -76,6 +104,7 @@ Steam 下载器
 - `src/steam_cdn_redir/core/hosts.py`：hosts 托管块、备份、恢复、DNS 刷新
 - `src/steam_cdn_redir/core/certs.py`：本地 CA / 服务器证书生成，Windows 根证书安装
 - `src/steam_cdn_redir/core/redirector.py`：asyncio HTTP/HTTPS keep-alive 重定向服务
+- `src/steam_cdn_redir/core/steam_session.py`：读取本机 Steam refresh token、连接 CM、申请/缓存 CDN token
 - `src/steam_cdn_redir/core/service.py`：生命周期、状态、日志
 - `src/steam_cdn_redir/gui/app.py`：PyQt6 界面
 - `src/steam_cdn_redir/__main__.py`：GUI / CLI 入口、管理员提权
@@ -172,11 +201,12 @@ python -m pytest -q
 - 智能模式 / 强制模式的 hosts 条目生成
 - 重定向服务 302 路径、轮询、keep-alive、HTTPS 证书与 2000 请求并发冒烟
 - Service 启动 / 停止 / hosts 恢复
+- token 目标 302 拼接、token 获取失败回退到免 token 目标、token 字段编码/解码
 
 ## 已知限制
 
-- 仅针对 Windows（hosts 路径、管理员提权、证书存储、`ipconfig /flushdns`）。
-- 需要 token 的 CDN 不能再被强制指定（原因见上）。
+- 仅针对 Windows（hosts 路径、管理员提权、证书存储、`ipconfig /flushdns`、DPAPI）。
+- 需要 token 的目标依赖本机 Steam 已登录且勾选“记住密码”；未登录时自动跳过这些目标。
 - 目标 CDN 的速度会随网络、时段变化；健康探测每 30 秒才复测一次，可能有短暂滞后。
 - 只重定向 `/depot/...` 等路径的请求；数据面不经过本机。
 - 安装 CS2 用于实测后，测试结束保留了安装结果，如不需要可在 Steam 中卸载。

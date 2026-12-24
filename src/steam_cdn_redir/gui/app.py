@@ -389,8 +389,15 @@ class MainWindow(QMainWindow):
         https = str(listeners["https"]) if listeners["https"] else "未启用"
         ca_text = "CA 已安装" if snap["ca_installed"] else "CA 未安装"
         admin_text = "管理员" if _is_admin() else "非管理员"
+        token_info = snap.get("token_status") or {}
+        token_text = ""
+        if token_info:
+            if token_info.get("available"):
+                token_text = f"  ·  Steam 凭据 {token_info.get('account', '已加载')}"
+            else:
+                token_text = "  ·  Steam 凭据不可用"
         self.meta_label.setText(
-            f"HTTP {listeners['http'] or '—'}  ·  HTTPS {https}  ·  {ca_text}  ·  {admin_text}"
+            f"HTTP {listeners['http'] or '—'}  ·  HTTPS {https}  ·  {ca_text}  ·  {admin_text}{token_text}"
         )
         self.stat_values["requests"].setText(f"{snap['requests']:,}")
         now = time.time()

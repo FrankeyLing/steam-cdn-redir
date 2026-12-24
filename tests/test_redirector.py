@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import ssl
+import time
 
 from steam_cdn_redir.core.certs import ensure_certs
 from steam_cdn_redir.core.config import CdnTarget, TARGETS, TARGETS_BY_KEY
@@ -111,6 +112,68 @@ def test_slow_target_is_avoided():
         redirector._health["baishan"] = {"ok": False, "mbps": 0.0}
         redirector._health["alibaba"] = {"ok": True, "mbps": 5.0}
         assert redirector._pick_target("cache1-hkg1.steamcontent.com").key == "alibaba"
+
+    asyncio.run(run())
+
+
+class _FakeTokenManager:
+    def __init__(self, tokens):
+        self.tokens = tokens
+        self.calls = []
+
+    def credentials(self):
+        return object()
+
+    async def get_token(self, depot_id, host):
+        self.calls.append((depot_id, host))
+        return self.tokens.get(host)
+
+    async def close(self):
+        return None
+
+
+def test_token_target_redirects_with_token_and_falls_back():
+    async def run():
+        manager = _FakeTokenManager({"dl.steam.clngaa.com": "?t=123&k=abc"})
+        redirector = Redirector(
+            [TARGETS_BY_KEY["clngaa"], TARGETS_BY_KEY["baishan"]],
+            http_port=0,
+            https_port=0,
+            token_manager=manager,
+        )
+        redirector._probe_interval = 10 ** 9
+        redirector._last_probe_at = time.time()
+        await redirector.start()
+        redirector._probe_interval = 10 ** 9
+        redirector._last_probe_at = time.time()
+        port = redirector.http_port
+        raw, headers = await _one_request(
+            port, "cache1-hkg1.steamcontent.com", "/depot/730/chunk/abc"
+        )
+        assert b"302 Found" in raw
+        assert headers["location"] == "http://dl.steam.clngaa.com/depot/730/chunk/abc?t=123&k=abc"
+        assert manager.calls == [(730, "dl.steam.clngaa.com")]
+        await redirector.stop()
+
+        # A failed token lookup falls back to the tokenless target.
+        manager2 = _FakeTokenManager({})
+        redirector2 = Redirector(
+            [TARGETS_BY_KEY["clngaa"], TARGETS_BY_KEY["baishan"]],
+            http_port=0,
+            https_port=0,
+            token_manager=manager2,
+        )
+        redirector2._probe_interval = 10 ** 9
+        redirector2._last_probe_at = time.time()
+        await redirector2.start()
+        redirector2._probe_interval = 10 ** 9
+        redirector2._last_probe_at = time.time()
+        raw2, headers2 = await _one_request(
+            redirector2.http_port, "cache1-hkg1.steamcontent.com", "/depot/730/chunk/abc"
+        )
+        assert b"302 Found" in raw2
+        assert headers2["location"] == "http://st.dl.bscstorage.net/depot/730/chunk/abc"
+        await redirector2.stop()
 
     asyncio.run(run())
 
