@@ -1,5 +1,0 @@
-PyQt6>=6.6
-cryptography>=42
-websockets>=12
-steam>=1.4.4
-protobuf>=4
