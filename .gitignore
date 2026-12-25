@@ -1,0 +1,16 @@
+# CMake build directories
+build/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+
+# IDE user state
+.vs/
+*.user
+*.user.*
+*.VC.db
+*.VC.opendb
+
+# Local runtime data / diagnostics
+*.log
+certs/
