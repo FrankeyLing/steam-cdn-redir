@@ -1,0 +1,9 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/">
+    <file>styles/app.qss</file>
+    <file>icons/app.svg</file>
+    <file>icons/chevron-down.svg</file>
+    <file>icons/check.svg</file>
+  </qresource>
+</RCC>

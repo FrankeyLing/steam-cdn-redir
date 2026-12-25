@@ -1,0 +1,1738 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1240</width>
+    <height>820</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>1080</width>
+    <height>720</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>Steam CDN Redirector</string>
+  </property>
+  <widget class="QWidget" name="centralRoot">
+   <layout class="QHBoxLayout" name="rootLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QFrame" name="sidebar">
+      <property name="minimumSize">
+       <size>
+        <width>232</width>
+        <height>0</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>232</width>
+        <height>16777215</height>
+       </size>
+      </property>
+      <layout class="QVBoxLayout" name="sidebarLayout">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>18</number>
+       </property>
+       <property name="topMargin">
+        <number>22</number>
+       </property>
+       <property name="rightMargin">
+        <number>18</number>
+       </property>
+       <property name="bottomMargin">
+        <number>18</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="brandRow">
+         <property name="spacing">
+          <number>10</number>
+         </property>
+         <item>
+          <widget class="QLabel" name="logoBadge">
+           <property name="minimumSize">
+            <size>
+             <width>40</width>
+             <height>40</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>40</width>
+             <height>40</height>
+            </size>
+           </property>
+           <property name="text">
+            <string>S</string>
+           </property>
+           <property name="alignment">
+            <set>Qt::AlignCenter</set>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="brandText">
+           <property name="spacing">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="brandTitle">
+             <property name="text">
+              <string>Steam CDN</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="brandSub">
+             <property name="text">
+              <string>REDIRECTOR</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="brandSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>0</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <spacer name="brandGap">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>18</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QLabel" name="navCaption">
+         <property name="text">
+          <string>导航</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavDashboard">
+         <property name="text">
+          <string>控制台</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>nav</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavTargets">
+         <property name="text">
+          <string>CDN 目标</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>nav</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavLog">
+         <property name="text">
+          <string>运行日志</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>nav</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavAbout">
+         <property name="text">
+          <string>关于</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <property name="role" stdset="0">
+          <string>nav</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="sidebarStretch">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QFrame" name="sideCard">
+         <layout class="QVBoxLayout" name="sideCardLayout">
+          <property name="spacing">
+           <number>6</number>
+          </property>
+          <property name="leftMargin">
+           <number>12</number>
+          </property>
+          <property name="topMargin">
+           <number>11</number>
+          </property>
+          <property name="rightMargin">
+           <number>12</number>
+          </property>
+          <property name="bottomMargin">
+           <number>11</number>
+          </property>
+          <item>
+           <layout class="QHBoxLayout" name="sidebarStateRow">
+            <property name="spacing">
+             <number>7</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="sidebarDot">
+              <property name="text">
+               <string>●</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="sidebarState">
+              <property name="text">
+               <string>服务已停止</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="sidebarStateSpacer">
+              <property name="orientation">
+               <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>0</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="sidebarHint">
+            <property name="text">
+             <string>启动后 hosts 与本地重定向服务同时生效。</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="sidebarAccount">
+            <property name="text">
+             <string>Steam 凭据：未检测</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="sidebarVersion">
+         <property name="text">
+          <string>v1.0.0  ·  C++20 / Qt 6</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QFrame" name="contentFrame">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing">
+        <number>14</number>
+       </property>
+       <property name="leftMargin">
+        <number>28</number>
+       </property>
+       <property name="topMargin">
+        <number>24</number>
+       </property>
+       <property name="rightMargin">
+        <number>28</number>
+       </property>
+       <property name="bottomMargin">
+        <number>16</number>
+       </property>
+       <item>
+        <widget class="QStackedWidget" name="stackedWidget">
+         <widget class="QWidget" name="pageDashboard">
+          <layout class="QVBoxLayout" name="dashboardLayout">
+           <property name="spacing">
+            <number>14</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="dashboardHeader">
+             <property name="spacing">
+              <number>12</number>
+             </property>
+             <item>
+              <layout class="QVBoxLayout" name="dashboardHeaderText">
+               <property name="spacing">
+                <number>2</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="dashboardTitle">
+                 <property name="text">
+                  <string>控制台</string>
+                 </property>
+                 <property name="role" stdset="0">
+                 <string>pageTitle</string>
+                </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="dashboardSubtitle">
+                 <property name="text">
+                  <string>集中查看运行状态、切换模式并管理本地环境</string>
+                 </property>
+                 <property name="role" stdset="0">
+                 <string>pageSubtitle</string>
+                </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="dashboardHeaderSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>0</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QLabel" name="statusPill">
+               <property name="text">
+                <string>● 已停止</string>
+               </property>
+               <property name="state" stdset="0">
+                <string>stopped</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QFrame" name="heroCard">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>98</height>
+              </size>
+             </property>
+             <layout class="QHBoxLayout" name="heroLayout">
+              <property name="spacing">
+               <number>20</number>
+              </property>
+              <property name="leftMargin">
+               <number>24</number>
+              </property>
+              <property name="topMargin">
+               <number>18</number>
+              </property>
+              <property name="rightMargin">
+               <number>24</number>
+              </property>
+              <property name="bottomMargin">
+               <number>18</number>
+              </property>
+              <item>
+               <layout class="QVBoxLayout" name="heroText">
+                <property name="spacing">
+                 <number>5</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="heroTitle">
+                  <property name="text">
+                   <string>Steam 下载重定向</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="heroDescription">
+                  <property name="text">
+                   <string>把 Steam 的 CDN 请求 302 到更快的国内节点。核心是逐请求 302，数据面不经过本机。</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnToggleService">
+                <property name="minimumSize">
+                 <size>
+                  <width>176</width>
+                  <height>44</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>190</width>
+                  <height>46</height>
+                 </size>
+                </property>
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="text">
+                 <string>启动重定向</string>
+                </property>
+                <property name="variant" stdset="0">
+                 <string>start</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="metricsLayout">
+             <property name="spacing">
+              <number>12</number>
+             </property>
+             <item>
+              <widget class="QFrame" name="metricRequests">
+               <property name="role" stdset="0">
+                 <string>metricCard</string>
+                </property>
+               <layout class="QVBoxLayout" name="metricRequestsLayout">
+                <property name="spacing">
+                 <number>2</number>
+                </property>
+                <property name="leftMargin">
+                 <number>16</number>
+                </property>
+                <property name="topMargin">
+                 <number>12</number>
+                </property>
+                <property name="rightMargin">
+                 <number>16</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>12</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="statLabelRequests">
+                  <property name="text">
+                   <string>累计请求</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>statLabel</string>
+                </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="statValueRequests">
+                  <property name="text">
+                   <string>0</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>statValue</string>
+                </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="metricRate">
+               <property name="role" stdset="0">
+                 <string>metricCard</string>
+                </property>
+               <layout class="QVBoxLayout" name="metricRateLayout">
+                <property name="spacing">
+                 <number>2</number>
+                </property>
+                <property name="leftMargin">
+                 <number>16</number>
+                </property>
+                <property name="topMargin">
+                 <number>12</number>
+                </property>
+                <property name="rightMargin">
+                 <number>16</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>12</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="statLabelRate">
+                  <property name="text">
+                   <string>当前速率</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>statLabel</string>
+                </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="statValueRate">
+                  <property name="text">
+                   <string>0 /s</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>statValue</string>
+                </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="metricUptime">
+               <property name="role" stdset="0">
+                 <string>metricCard</string>
+                </property>
+               <layout class="QVBoxLayout" name="metricUptimeLayout">
+                <property name="spacing">
+                 <number>2</number>
+                </property>
+                <property name="leftMargin">
+                 <number>16</number>
+                </property>
+                <property name="topMargin">
+                 <number>12</number>
+                </property>
+                <property name="rightMargin">
+                 <number>16</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>12</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="statLabelUptime">
+                  <property name="text">
+                   <string>运行时长</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>statLabel</string>
+                </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="statValueUptime">
+                  <property name="text">
+                   <string>00:00</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>statValue</string>
+                </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="dashboardCardsLayout">
+             <property name="spacing">
+              <number>12</number>
+             </property>
+             <item>
+              <widget class="QFrame" name="modeCard">
+               <property name="role" stdset="0">
+                 <string>card</string>
+                </property>
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                 <horstretch>2</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <layout class="QVBoxLayout" name="modeCardLayout">
+                <property name="spacing">
+                 <number>9</number>
+                </property>
+                <property name="leftMargin">
+                 <number>18</number>
+                </property>
+                <property name="topMargin">
+                 <number>14</number>
+                </property>
+                <property name="rightMargin">
+                 <number>18</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>14</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="modeCardTitle">
+                  <property name="text">
+                   <string>工作模式</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>sectionTitle</string>
+                </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="comboMode">
+                  <item>
+                   <property name="text">
+                    <string>智能模式 — 保留国内源直连（推荐）</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>强制模式 — 所有 CDN 源都重定向到所选目标</string>
+                   </property>
+                  </item>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="modeDescription">
+                  <property name="text">
+                   <string>国内 CDN 源保持直连，只拦截境外与 SteamCache 源。Steam 原生多源并行不受影响。</string>
+                  </property>
+                  <property name="wordWrap">
+                   <bool>true</bool>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>mutedNote</string>
+                </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QLabel" name="credentialBadge">
+                  <property name="text">
+                   <string>Steam 凭据：检测中</string>
+                  </property>
+                  <property name="state" stdset="0">
+                   <string>idle</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+             <item>
+              <widget class="QFrame" name="actionsCard">
+               <property name="role" stdset="0">
+                 <string>card</string>
+                </property>
+               <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                 <horstretch>1</horstretch>
+                 <verstretch>0</verstretch>
+                </sizepolicy>
+               </property>
+               <layout class="QVBoxLayout" name="actionsCardLayout">
+                <property name="spacing">
+                 <number>8</number>
+                </property>
+                <property name="leftMargin">
+                 <number>18</number>
+                </property>
+                <property name="topMargin">
+                 <number>14</number>
+                </property>
+                <property name="rightMargin">
+                 <number>18</number>
+                </property>
+                <property name="bottomMargin">
+                 <number>14</number>
+                </property>
+                <item>
+                 <widget class="QLabel" name="actionsTitle">
+                  <property name="text">
+                   <string>环境操作</string>
+                  </property>
+                  <property name="role" stdset="0">
+                 <string>sectionTitle</string>
+                </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnInstallCa">
+                  <property name="text">
+                   <string>安装本地 CA 证书</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnRestoreHosts">
+                  <property name="text">
+                   <string>恢复 hosts 文件</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnOpenDataDir">
+                  <property name="text">
+                   <string>打开数据目录</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="distributionLabel">
+             <property name="text">
+              <string>目标分布：—</string>
+             </property>
+             <property name="role" stdset="0">
+                 <string>mutedNote</string>
+                </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="dashboardNotice">
+             <property name="text">
+              <string>提示：启动后暂停并继续 Steam 下载，或重新打开 Steam，使其重新解析 CDN 域名。修改模式或目标前请先停止服务。</string>
+             </property>
+             <property name="wordWrap">
+              <bool>true</bool>
+             </property>
+             <property name="role" stdset="0">
+                 <string>mutedNote</string>
+                </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="dashboardBottomSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageTargets">
+          <layout class="QVBoxLayout" name="targetsLayout">
+           <property name="spacing">
+            <number>14</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="targetsHeader">
+             <item>
+              <layout class="QVBoxLayout" name="targetsHeaderText">
+               <property name="spacing">
+                <number>2</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="targetsTitle">
+                 <property name="text">
+                  <string>CDN 目标</string>
+                 </property>
+                 <property name="role" stdset="0">
+                 <string>pageTitle</string>
+                </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="targetsSubtitle">
+                 <property name="text">
+                  <string>可多选，按请求加权轮询；慢目标由健康探测自动降权。</string>
+                 </property>
+                 <property name="role" stdset="0">
+                 <string>pageSubtitle</string>
+                </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="targetsHeaderSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>0</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QFrame" name="targetsCard">
+             <property name="role" stdset="0">
+                 <string>card</string>
+                </property>
+             <layout class="QGridLayout" name="gridTargets">
+              <property name="horizontalSpacing">
+               <number>14</number>
+              </property>
+              <property name="verticalSpacing">
+               <number>9</number>
+              </property>
+              <property name="leftMargin">
+               <number>18</number>
+              </property>
+              <property name="topMargin">
+               <number>14</number>
+              </property>
+              <property name="rightMargin">
+               <number>18</number>
+              </property>
+              <property name="bottomMargin">
+               <number>14</number>
+              </property>
+              <item row="0" column="0">
+               <widget class="QLabel" name="hdrTargetName">
+                <property name="text">
+                 <string>启用 / 目标</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHeader</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QLabel" name="hdrTargetHost">
+                <property name="text">
+                 <string>主机</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHeader</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="2">
+               <widget class="QLabel" name="hdrTargetAuth">
+                <property name="text">
+                 <string>鉴权</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHeader</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="3">
+               <widget class="QLabel" name="hdrTargetHealth">
+                <property name="text">
+                 <string>健康状态</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHeader</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="0">
+               <widget class="QCheckBox" name="chkTargetBaishan">
+                <property name="text">
+                 <string>白山云</string>
+                </property>
+                <property name="checked">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QLabel" name="lblHostBaishan">
+                <property name="text">
+                 <string>st.dl.bscstorage.net</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="2">
+               <widget class="QLabel" name="lblAuthBaishan">
+                <property name="text">
+                 <string>免 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>free</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="3">
+               <widget class="QLabel" name="lblHealthBaishan">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="0">
+               <widget class="QCheckBox" name="chkTargetClngaa">
+                <property name="text">
+                 <string>金山云 / 新流云</string>
+                </property>
+                <property name="checked">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="1">
+               <widget class="QLabel" name="lblHostClngaa">
+                <property name="text">
+                 <string>dl.steam.clngaa.com</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="2">
+               <widget class="QLabel" name="lblAuthClngaa">
+                <property name="text">
+                 <string>需 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>token</string>
+                </property>
+               </widget>
+              </item>
+              <item row="2" column="3">
+               <widget class="QLabel" name="lblHealthClngaa">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="0">
+               <widget class="QCheckBox" name="chkTargetAliyun">
+                <property name="text">
+                 <string>阿里云</string>
+                </property>
+                <property name="checked">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="1">
+               <widget class="QLabel" name="lblHostAliyun">
+                <property name="text">
+                 <string>xz.pphimalayanrt.com</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="2">
+               <widget class="QLabel" name="lblAuthAliyun">
+                <property name="text">
+                 <string>需 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>token</string>
+                </property>
+               </widget>
+              </item>
+              <item row="3" column="3">
+               <widget class="QLabel" name="lblHealthAliyun">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="0">
+               <widget class="QCheckBox" name="chkTargetEccdnx">
+                <property name="text">
+                 <string>白山云 eccdnx</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="1">
+               <widget class="QLabel" name="lblHostEccdnx">
+                <property name="text">
+                 <string>st.dl.eccdnx.com</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="2">
+               <widget class="QLabel" name="lblAuthEccdnx">
+                <property name="text">
+                 <string>需 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>token</string>
+                </property>
+               </widget>
+              </item>
+              <item row="4" column="3">
+               <widget class="QLabel" name="lblHealthEccdnx">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="0">
+               <widget class="QCheckBox" name="chkTargetAlibaba">
+                <property name="text">
+                 <string>阿里云 SteamPipe</string>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="1">
+               <widget class="QLabel" name="lblHostAlibaba">
+                <property name="text">
+                 <string>alibaba.cdn.steampipe.steamcontent.com</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="2">
+               <widget class="QLabel" name="lblAuthAlibaba">
+                <property name="text">
+                 <string>免 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>slow</string>
+                </property>
+               </widget>
+              </item>
+              <item row="5" column="3">
+               <widget class="QLabel" name="lblHealthAlibaba">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+              <item row="6" column="0">
+               <widget class="QCheckBox" name="chkTargetGoogle2">
+                <property name="text">
+                 <string>Google Cloud CDN</string>
+                </property>
+               </widget>
+              </item>
+              <item row="6" column="1">
+               <widget class="QLabel" name="lblHostGoogle2">
+                <property name="text">
+                 <string>google2.cdn.steampipe.steamcontent.com</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="6" column="2">
+               <widget class="QLabel" name="lblAuthGoogle2">
+                <property name="text">
+                 <string>免 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>free</string>
+                </property>
+               </widget>
+              </item>
+              <item row="6" column="3">
+               <widget class="QLabel" name="lblHealthGoogle2">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+              <item row="7" column="0">
+               <widget class="QCheckBox" name="chkTargetAkamaiPartner">
+                <property name="text">
+                 <string>Akamai Partner</string>
+                </property>
+               </widget>
+              </item>
+              <item row="7" column="1">
+               <widget class="QLabel" name="lblHostAkamaiPartner">
+                <property name="text">
+                 <string>steampipe-partner.akamaized.net</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="7" column="2">
+               <widget class="QLabel" name="lblAuthAkamaiPartner">
+                <property name="text">
+                 <string>免 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>free</string>
+                </property>
+               </widget>
+              </item>
+              <item row="7" column="3">
+               <widget class="QLabel" name="lblHealthAkamaiPartner">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="0">
+               <widget class="QCheckBox" name="chkTargetAkamaiKr">
+                <property name="text">
+                 <string>Akamai KR</string>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="1">
+               <widget class="QLabel" name="lblHostAkamaiKr">
+                <property name="text">
+                 <string>steampipe-kr.akamaized.net</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>targetHost</string>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="2">
+               <widget class="QLabel" name="lblAuthAkamaiKr">
+                <property name="text">
+                 <string>免 token</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>badge</string>
+                </property>
+                <property name="kind" stdset="0">
+                 <string>free</string>
+                </property>
+               </widget>
+              </item>
+              <item row="8" column="3">
+               <widget class="QLabel" name="lblHealthAkamaiKr">
+                <property name="text">
+                 <string>待探测</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>health</string>
+                </property>
+                <property name="state" stdset="0">
+                 <string>idle</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="targetsFooter">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QPushButton" name="btnSelectDomestic">
+               <property name="text">
+                <string>仅国内目标</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnSelectNone">
+               <property name="text">
+                <string>全部取消</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="targetsFooterSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>0</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QLabel" name="lblSelectedCount">
+               <property name="text">
+                <string>已选 3 个目标</string>
+               </property>
+               <property name="role" stdset="0">
+                 <string>mutedNote</string>
+                </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QFrame" name="targetsTipCard">
+             <property name="role" stdset="0">
+                 <string>card</string>
+                </property>
+             <layout class="QVBoxLayout" name="targetsTipLayout">
+              <property name="leftMargin">
+               <number>18</number>
+              </property>
+              <property name="topMargin">
+               <number>12</number>
+              </property>
+              <property name="rightMargin">
+               <number>18</number>
+              </property>
+              <property name="bottomMargin">
+               <number>12</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="targetsTip">
+                <property name="text">
+                 <string>需 token 的目标会读取本机 Steam 客户端的登录凭据，并通过 Steam CM 申请 CDN token；凭据与 token 只保存在内存中，不写入日志。Steam 未登录时这些目标会自动跳过。阿里云 SteamPipe 实测很慢，默认不勾选。</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+                <property name="role" stdset="0">
+                 <string>mutedNote</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="targetsBottomSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageLog">
+          <layout class="QVBoxLayout" name="logLayout">
+           <property name="spacing">
+            <number>14</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QHBoxLayout" name="logHeader">
+             <item>
+              <layout class="QVBoxLayout" name="logHeaderText">
+               <property name="spacing">
+                <number>2</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="logTitle">
+                 <property name="text">
+                  <string>运行日志</string>
+                 </property>
+                 <property name="role" stdset="0">
+                 <string>pageTitle</string>
+                </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="logSubtitle">
+                 <property name="text">
+                  <string>当前会话最近 1000 条事件；完整日志写入数据目录的 logs/app.log</string>
+                 </property>
+                 <property name="role" stdset="0">
+                 <string>pageSubtitle</string>
+                </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <spacer name="logHeaderSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>0</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="logToolbar">
+             <property name="spacing">
+              <number>10</number>
+             </property>
+             <item>
+              <widget class="QCheckBox" name="chkAutoScroll">
+               <property name="text">
+                <string>自动滚动</string>
+               </property>
+               <property name="checked">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="logToolbarSpacer">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>0</width>
+                 <height>20</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnCopyLog">
+               <property name="text">
+                <string>复制日志</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btnClearLog">
+               <property name="text">
+                <string>清空显示</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QFrame" name="logCard">
+             <layout class="QVBoxLayout" name="logCardLayout">
+              <property name="leftMargin">
+               <number>12</number>
+              </property>
+              <property name="topMargin">
+               <number>12</number>
+              </property>
+              <property name="rightMargin">
+               <number>12</number>
+              </property>
+              <property name="bottomMargin">
+               <number>12</number>
+              </property>
+              <item>
+               <widget class="QPlainTextEdit" name="logView">
+                <property name="readOnly">
+                 <bool>true</bool>
+                </property>
+                <property name="lineWrapMode">
+                 <enum>QPlainTextEdit::NoWrap</enum>
+                </property>
+                <property name="undoRedoEnabled">
+                 <bool>false</bool>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="pageAbout">
+          <layout class="QVBoxLayout" name="aboutLayout">
+           <property name="spacing">
+            <number>14</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <layout class="QVBoxLayout" name="aboutHeader">
+             <property name="spacing">
+              <number>2</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="aboutTitle">
+               <property name="text">
+                <string>关于</string>
+               </property>
+               <property name="role" stdset="0">
+                 <string>pageTitle</string>
+                </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="aboutSubtitle">
+               <property name="text">
+                <string>轻量、可维护、数据面直连的 Steam CDN 重定向工具</string>
+               </property>
+               <property name="role" stdset="0">
+                 <string>pageSubtitle</string>
+                </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QFrame" name="aboutCard">
+             <property name="role" stdset="0">
+                 <string>card</string>
+                </property>
+             <layout class="QVBoxLayout" name="aboutCardLayout">
+              <property name="spacing">
+               <number>9</number>
+              </property>
+              <property name="leftMargin">
+               <number>20</number>
+              </property>
+              <property name="topMargin">
+               <number>16</number>
+              </property>
+              <property name="rightMargin">
+               <number>20</number>
+              </property>
+              <property name="bottomMargin">
+               <number>16</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="aboutName">
+                <property name="text">
+                 <string>Steam CDN Redirector 1.0.0</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>aboutName</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="aboutDescription">
+                <property name="text">
+                 <string>C++20 与 Qt 6 Widgets 重构版本。使用单线程事件循环和原生 QTcpServer/QSslServer，不引入 Web 前端、QML 或额外运行时；界面全部位于主窗口的 .ui 文件中，可在 Qt Designer 中逐控件编辑。</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+                <property name="role" stdset="0">
+                 <string>aboutBody</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="aboutFeatureTitle">
+                <property name="text">
+                 <string>核心特性</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>sectionTitle</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="aboutFeatures">
+                <property name="text">
+                 <string>• 智能 / 强制 两种 CDN 重定向模式
+• 多目标加权轮询与 30 秒健康探测
+• 读取本机 Steam 登录缓存申请 CDN token（仅内存）
+• hosts 托管块自动备份、恢复与退出兜底
+• 本地 CA 与服务器证书生成、安装和 HTTPS 拦截</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+                <property name="role" stdset="0">
+                 <string>aboutBody</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <widget class="QFrame" name="aboutPathsCard">
+             <property name="role" stdset="0">
+                 <string>card</string>
+                </property>
+             <layout class="QVBoxLayout" name="aboutPathsLayout">
+              <property name="spacing">
+               <number>8</number>
+              </property>
+              <property name="leftMargin">
+               <number>20</number>
+              </property>
+              <property name="topMargin">
+               <number>14</number>
+              </property>
+              <property name="rightMargin">
+               <number>20</number>
+              </property>
+              <property name="bottomMargin">
+               <number>14</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="aboutPathsTitle">
+                <property name="text">
+                 <string>本地数据</string>
+                </property>
+                <property name="role" stdset="0">
+                 <string>sectionTitle</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="aboutPaths">
+                <property name="text">
+                 <string>证书、hosts 备份与日志保存在当前用户的数据目录，不写入安装目录。</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+                <property name="role" stdset="0">
+                 <string>aboutBody</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btnOpenAboutDataDir">
+                <property name="text">
+                 <string>打开数据目录</string>
+                </property>
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <spacer name="aboutBottomSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="footerLabel">
+         <property name="text">
+          <string>Steam CDN Redirector · 本地运行 · 无遥测 · 数据面直连</string>
+         </property>
+         <property name="role" stdset="0">
+                 <string>mutedNote</string>
+                </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
+
