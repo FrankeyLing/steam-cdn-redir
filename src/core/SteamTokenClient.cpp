@@ -385,18 +385,60 @@ TokenClientStatus SteamTokenClient::status() const
     return status;
 }
 
-bool SteamTokenClient::hasCredentials()
+QVector<SteamAccount> SteamTokenClient::discoverAccounts()
 {
-    loadCredentials();
-    return m_credentials.valid;
+    loadDiscoveredCredentials();
+    QVector<SteamAccount> result;
+    for (const Credentials &entry : m_discovered) {
+        result.append({entry.accountName, entry.steamId, entry.lastLogin});
+    }
+    return result;
 }
 
-bool SteamTokenClient::loadCredentials()
+bool SteamTokenClient::useAccount(const QString &accountName)
 {
-    if (m_credentialsLoaded) {
-        return m_credentials.valid;
+    if (accountName.isEmpty()) {
+        clearAccount();
+        return true;
     }
-    m_credentialsLoaded = true;
+    loadDiscoveredCredentials();
+    for (const Credentials &entry : m_discovered) {
+        if (entry.accountName != accountName) {
+            continue;
+        }
+        if (m_credentials.valid && m_credentials.accountName != entry.accountName) {
+            close();
+            m_cache.clear();
+            m_cooldowns.clear();
+        }
+        m_credentials = entry;
+        m_steamId = entry.steamId;
+        Logger::instance().info(QStringLiteral("已选择 Steam 凭据（账号 %1）").arg(entry.accountName));
+        emit statusChanged();
+        return true;
+    }
+    return false;
+}
+
+void SteamTokenClient::clearAccount()
+{
+    const bool wasActive = m_credentials.valid;
+    close();
+    m_credentials = Credentials{};
+    m_cache.clear();
+    m_cooldowns.clear();
+    if (wasActive) {
+        Logger::instance().info(QStringLiteral("已取消 Steam 凭据授权（仅使用免 token CDN 目标）"));
+        emit statusChanged();
+    }
+}
+
+bool SteamTokenClient::loadDiscoveredCredentials()
+{
+    if (m_discoveredLoaded) {
+        return !m_discovered.isEmpty();
+    }
+    m_discoveredLoaded = true;
 
     const QString loginPath = AppPaths::steamLoginUsersPath();
     const QString localPath = AppPaths::steamLocalVdfPath();
@@ -491,22 +533,22 @@ bool SteamTokenClient::loadCredentials()
         if (claims.expiresAt <= QDateTime::currentSecsSinceEpoch()) {
             continue;
         }
-        m_credentials.accountName = account.name;
-        m_credentials.steamId = account.steamId;
-        m_credentials.refreshToken = refreshToken;
-        m_credentials.valid = true;
-        m_steamId = account.steamId;
-        Logger::instance().info(QStringLiteral("已读取本机 Steam 登录凭据（账号 %1）").arg(account.name));
-        emit statusChanged();
-        return true;
+        Credentials entry;
+        entry.accountName = account.name;
+        entry.steamId = account.steamId;
+        entry.refreshToken = refreshToken;
+        entry.lastLogin = account.timestamp;
+        entry.valid = true;
+        m_discovered.append(entry);
     }
-    return false;
+    Logger::instance().info(QStringLiteral("经用户授权，已列出 %1 个可用的本机 Steam 凭据").arg(m_discovered.size()));
+    return !m_discovered.isEmpty();
 }
 
 void SteamTokenClient::getToken(quint32 depotId, const QString &host,
                                 std::function<void(const QString &)> callback)
 {
-    if (!loadCredentials()) {
+    if (!m_credentials.valid) {
         QTimer::singleShot(0, this, [callback = std::move(callback)]() {
             if (callback) {
                 callback(QString());
@@ -555,7 +597,7 @@ void SteamTokenClient::ensureConnected()
         return;
     }
     m_closing = false;
-    if (!m_credentials.valid && !loadCredentials()) {
+    if (!m_credentials.valid) {
         failAllPending(QStringLiteral("没有可用的 Steam 登录凭据"));
         return;
     }

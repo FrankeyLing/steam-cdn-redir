@@ -24,7 +24,6 @@ ServiceController::ServiceController(QObject *parent)
     connect(&m_tokens, &SteamTokenClient::statusChanged, this, &ServiceController::stateChanged);
     m_health.setEnabledTargets(m_selector.targets());
     m_caInstalled = m_certs.caInstalled();
-    m_tokens.hasCredentials();
 }
 
 ServiceController::~ServiceController()

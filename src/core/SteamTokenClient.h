@@ -4,10 +4,18 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QVector>
 #include <QTimer>
 #include <QWebSocket>
 
 #include <functional>
+
+struct SteamAccount
+{
+    QString name;
+    quint64 steamId = 0;
+    qint64 lastLogin = 0;
+};
 
 struct TokenClientStatus
 {
@@ -32,7 +40,14 @@ public:
     ~SteamTokenClient() override;
 
     TokenClientStatus status() const;
-    bool hasCredentials();
+    /// Returns true only when the user explicitly selected an account.
+    bool hasCredentials() const { return m_credentials.valid; }
+
+    /// Reads and decrypts local Steam credentials ONLY after user consent.
+    QVector<SteamAccount> discoverAccounts();
+    /// Activates one account returned by discoverAccounts(); empty name clears consent.
+    bool useAccount(const QString &accountName);
+    void clearAccount();
 
     /// Asynchronously returns a URL suffix such as `?t=...&k=...`, or an empty
     /// string when no token can be provided. The callback is always invoked.
@@ -59,6 +74,7 @@ private:
         QString accountName;
         quint64 steamId = 0;
         QString refreshToken;
+        qint64 lastLogin = 0;
         bool valid = false;
     };
 
@@ -76,7 +92,7 @@ private:
         qint64 expiresAt = 0;
     };
 
-    bool loadCredentials();
+    bool loadDiscoveredCredentials();
     void ensureConnected();
     void tryNextEndpoint();
     void openCurrentEndpoint();
@@ -107,7 +123,8 @@ private:
     bool m_closing = false;
 
     Credentials m_credentials;
-    bool m_credentialsLoaded = false;
+    QVector<Credentials> m_discovered;
+    bool m_discoveredLoaded = false;
 
     quint64 m_steamId = 0;
     quint64 m_sessionId = 0;

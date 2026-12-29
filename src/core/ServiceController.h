@@ -51,6 +51,10 @@ public:
     bool restoreHosts(QString *error = nullptr);
     bool caInstalled() const { return m_caInstalled; }
 
+    QVector<SteamAccount> discoverSteamAccounts() { return m_tokens.discoverAccounts(); }
+    bool selectSteamAccount(const QString &accountName) { return m_tokens.useAccount(accountName); }
+    void clearSteamAccount() { m_tokens.clearAccount(); }
+
     ServiceSnapshot snapshot() const;
     QString dataDirectory() const { return AppPaths::dataDir(); }
 
