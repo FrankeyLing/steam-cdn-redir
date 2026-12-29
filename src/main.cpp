@@ -39,7 +39,8 @@ int main(int argc, char *argv[])
                            || rawArguments.contains(QStringLiteral("--ui-smoke"))
                            || rawArguments.contains(QStringLiteral("--screenshot"))
                            || rawArguments.contains(QStringLiteral("--generate-certs"))
-                           || rawArguments.contains(QStringLiteral("--diagnose-token"));
+                           || rawArguments.contains(QStringLiteral("--diagnose-token"))
+                           || rawArguments.contains(QStringLiteral("--no-consent-prompt"));
 
     if (!noElevate && !WindowsAdmin::isElevated()) {
         QStringList forwarded;
@@ -55,7 +56,7 @@ int main(int argc, char *argv[])
 
     QCoreApplication::setOrganizationName(QStringLiteral("SteamCdnRedirector"));
     QCoreApplication::setApplicationName(QStringLiteral("SteamCdnRedirector"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("1.0.1"));
 
     QApplication app(argc, argv);
     const QStringList arguments = QCoreApplication::arguments();
@@ -90,6 +91,12 @@ int main(int argc, char *argv[])
 
     if (arguments.contains(QStringLiteral("--diagnose-token"))) {
         auto *client = new SteamTokenClient(&app);
+        const QVector<SteamAccount> accounts = client->discoverAccounts();
+        if (accounts.isEmpty()) {
+            std::fprintf(stderr, "no usable local Steam credentials found\n");
+            return 2;
+        }
+        client->useAccount(accounts.first().name);
         const QStringList hosts = {
             QStringLiteral("dl.steam.clngaa.com"),
             QStringLiteral("xz.pphimalayanrt.com"),

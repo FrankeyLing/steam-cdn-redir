@@ -35,6 +35,7 @@ protected:
 private slots:
     void onToggleService();
     void onInstallCa();
+    void onManageSteamCredentials();
     void onRestoreHosts();
     void onOpenDataDirectory();
     void onTargetSelectionChanged();
@@ -67,6 +68,9 @@ private:
     void refreshStyle(QWidget *widget);
     void setDynamicProperty(QWidget *widget, const char *name, const QVariant &value);
     QString targetName(const QString &key) const;
+    void restoreSavedCredential(bool promptIfUndecided);
+    void promptSteamCredentials();
+    void showSteamAccountSelection();
 
     Ui::MainWindow *ui = nullptr;
     ServiceController *m_service = nullptr;

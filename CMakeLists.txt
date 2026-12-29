@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(SteamCdnRedirector
-    VERSION 1.0.0
+    VERSION 1.0.1
     DESCRIPTION "Lightweight Steam CDN redirector built with C++ and Qt Widgets"
     LANGUAGES CXX
 )
@@ -74,7 +74,7 @@ endif()
 
 include(CTest)
 if (BUILD_TESTING)
-    foreach(test_name IN ITEMS test_hosts test_target_selector test_redirect_server test_certificate_store)
+    foreach(test_name IN ITEMS test_hosts test_target_selector test_redirect_server test_certificate_store test_token_consent)
         qt_add_executable(${test_name} tests/${test_name}.cpp)
         target_link_libraries(${test_name} PRIVATE steam_cdn_core Qt6::Test)
         add_test(NAME ${test_name} COMMAND ${test_name})

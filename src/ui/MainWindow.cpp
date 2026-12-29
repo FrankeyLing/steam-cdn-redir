@@ -14,6 +14,7 @@
 #include <QDesktopServices>
 #include <QDir>
 #include <QFontDatabase>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLocale>
 #include <QMessageBox>
@@ -47,6 +48,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->btnToggleService, &QPushButton::clicked, this, &MainWindow::onToggleService);
     connect(ui->comboMode, &QComboBox::currentIndexChanged, this, &MainWindow::onModeChanged);
     connect(ui->btnInstallCa, &QPushButton::clicked, this, &MainWindow::onInstallCa);
+    connect(ui->btnSteamCredentials, &QPushButton::clicked, this, &MainWindow::onManageSteamCredentials);
     connect(ui->btnRestoreHosts, &QPushButton::clicked, this, &MainWindow::onRestoreHosts);
     connect(ui->btnOpenDataDir, &QPushButton::clicked, this, &MainWindow::onOpenDataDirectory);
     connect(ui->btnOpenAboutDataDir, &QPushButton::clicked, this, &MainWindow::onOpenDataDirectory);
@@ -68,6 +70,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_lastRefreshMs = m_uptime.elapsed();
     m_lastRunning = false;
     updateControlAvailability(false);
+    restoreSavedCredential(true);
     applySnapshot(m_service->snapshot());
 }
 
@@ -84,6 +87,103 @@ void MainWindow::showPage(int index)
     ui->stackedWidget->setCurrentIndex(index);
     QPushButton *buttons[] = {ui->btnNavDashboard, ui->btnNavTargets, ui->btnNavLog, ui->btnNavAbout};
     buttons[index]->setChecked(true);
+}
+
+void MainWindow::restoreSavedCredential(bool promptIfUndecided)
+{
+    QSettings settings;
+    const QString choice = settings.value(QStringLiteral("credentials/choice")).toString();
+    if (choice == QStringLiteral("account")) {
+        const QString account = settings.value(QStringLiteral("credentials/account")).toString();
+        if (!account.isEmpty() && m_service->selectSteamAccount(account)) {
+            return;
+        }
+        settings.setValue(QStringLiteral("credentials/choice"), QStringLiteral("missing"));
+        Logger::instance().warning(QStringLiteral("已授权的 Steam 凭据不可用，请重新选择或撤销授权"));
+        return;
+    }
+    if (choice.isEmpty() && promptIfUndecided) {
+        const QStringList args = QCoreApplication::arguments();
+        const bool unattended = args.contains(QStringLiteral("--screenshot"))
+                                || args.contains(QStringLiteral("--ui-smoke"))
+                                || args.contains(QStringLiteral("--no-consent-prompt"));
+        if (!unattended) {
+            QTimer::singleShot(250, this, &MainWindow::promptSteamCredentials);
+        }
+    }
+}
+
+void MainWindow::promptSteamCredentials()
+{
+    if (m_service->snapshot().tokenStatus.hasCredentials) {
+        showSteamAccountSelection();
+        return;
+    }
+    QMessageBox::StandardButton answer = QMessageBox::question(
+        this,
+        QStringLiteral("Steam 凭据访问授权"),
+        QStringLiteral("是否允许本程序读取本机 Steam 客户端保存的登录凭据？\n\n"
+                       "只有在你下一步明确选择账号后，凭据才会在内存中用于向 Steam CM "
+                       "请求 CDN 鉴权 token；凭据与 token 不会写入日志或磁盘。\n\n"
+                       "选择“否”则完全不读取，程序仍可使用免 token 的 CDN 目标。"),
+        QMessageBox::Yes | QMessageBox::No,
+        QMessageBox::No);
+    if (answer != QMessageBox::Yes) {
+        QSettings settings;
+        settings.setValue(QStringLiteral("credentials/choice"), QStringLiteral("none"));
+        settings.remove(QStringLiteral("credentials/account"));
+        Logger::instance().info(QStringLiteral("用户未授权读取本机 Steam 凭据；需要 token 的目标将被跳过"));
+        applySnapshot(m_service->snapshot());
+        return;
+    }
+    showSteamAccountSelection();
+}
+
+void MainWindow::showSteamAccountSelection()
+{
+    const QVector<SteamAccount> accounts = m_service->discoverSteamAccounts();
+    const QString decline = QStringLiteral("不使用 Steam 凭据");
+    QStringList items;
+    for (const SteamAccount &account : accounts) {
+        items.append(account.name);
+    }
+    items.append(decline);
+
+    QSettings settings;
+    const QString saved = settings.value(QStringLiteral("credentials/account")).toString();
+    int current = items.indexOf(saved);
+    if (current < 0) {
+        current = items.size() - 1;
+    }
+
+    bool ok = false;
+    const QString chosen = QInputDialog::getItem(
+        this,
+        QStringLiteral("选择 Steam 凭据"),
+        QStringLiteral("已列出本机可用的 Steam 凭据。请选择要用于请求 CDN token 的账号，或选择不使用："),
+        items,
+        current,
+        false,
+        &ok);
+    if (!ok) {
+        Logger::instance().info(QStringLiteral("未更改 Steam 凭据选择"));
+        applySnapshot(m_service->snapshot());
+        return;
+    }
+
+    if (chosen == decline) {
+        m_service->clearSteamAccount();
+        settings.setValue(QStringLiteral("credentials/choice"), QStringLiteral("none"));
+        settings.remove(QStringLiteral("credentials/account"));
+        Logger::instance().info(QStringLiteral("用户选择不使用 Steam 凭据；仅免 token 目标可用"));
+    } else if (m_service->selectSteamAccount(chosen)) {
+        settings.setValue(QStringLiteral("credentials/choice"), QStringLiteral("account"));
+        settings.setValue(QStringLiteral("credentials/account"), chosen);
+    } else {
+        QMessageBox::warning(this, QStringLiteral("选择 Steam 凭据失败"),
+                             QStringLiteral("无法使用账号“%1”的 Steam 凭据，请重新选择。").arg(chosen));
+    }
+    applySnapshot(m_service->snapshot());
 }
 
 void MainWindow::bindTargetRows()
@@ -298,6 +398,18 @@ void MainWindow::onInstallCa()
     applySnapshot(m_service->snapshot());
 }
 
+void MainWindow::onManageSteamCredentials()
+{
+    if (m_service->isRunning()) {
+        return;
+    }
+    if (m_service->snapshot().tokenStatus.hasCredentials) {
+        showSteamAccountSelection();
+    } else {
+        promptSteamCredentials();
+    }
+}
+
 void MainWindow::onRestoreHosts()
 {
     if (m_service->isRunning()) {
@@ -374,6 +486,7 @@ void MainWindow::updateControlAvailability(bool running)
     ui->btnSelectDomestic->setEnabled(!running);
     ui->btnSelectNone->setEnabled(!running);
     ui->btnInstallCa->setEnabled(!running);
+    ui->btnSteamCredentials->setEnabled(!running);
     ui->btnRestoreHosts->setEnabled(!running);
     ui->btnToggleService->setEnabled(true);
 }
@@ -398,13 +511,19 @@ void MainWindow::applySnapshot(const ServiceSnapshot &snapshot)
 
     const TokenClientStatus token = snapshot.tokenStatus;
     if (token.hasCredentials) {
-        ui->credentialBadge->setText(QStringLiteral("Steam 凭据：已加载 · %1").arg(token.accountName));
+        ui->credentialBadge->setText(QStringLiteral("Steam 凭据：已授权 · %1").arg(token.accountName));
         setDynamicProperty(ui->credentialBadge, "state", QStringLiteral("ok"));
         ui->sidebarAccount->setText(QStringLiteral("Steam 凭据：%1").arg(token.accountName));
+        ui->btnSteamCredentials->setText(QStringLiteral("管理 Steam 凭据（已授权）"));
     } else {
-        ui->credentialBadge->setText(QStringLiteral("Steam 凭据：不可用（需登录 Steam 并勾选记住密码）"));
-        setDynamicProperty(ui->credentialBadge, "state", QStringLiteral("bad"));
-        ui->sidebarAccount->setText(QStringLiteral("Steam 凭据：不可用"));
+        const QString choice = QSettings().value(QStringLiteral("credentials/choice")).toString();
+        const QString statusText = choice == QStringLiteral("missing")
+                                       ? QStringLiteral("Steam 凭据：已授权账号不可用（请重新授权）")
+                                       : QStringLiteral("Steam 凭据：未授权（可在右侧授权）");
+        ui->credentialBadge->setText(statusText);
+        setDynamicProperty(ui->credentialBadge, "state", QStringLiteral("idle"));
+        ui->sidebarAccount->setText(QStringLiteral("Steam 凭据：未授权"));
+        ui->btnSteamCredentials->setText(QStringLiteral("Steam 凭据授权 / 管理"));
     }
 
     const qint64 nowMs = m_uptime.elapsed();
@@ -455,6 +574,7 @@ void MainWindow::applySnapshot(const ServiceSnapshot &snapshot)
 
     ui->btnRestoreHosts->setEnabled(!running);
     ui->btnInstallCa->setEnabled(!running);
+    ui->btnSteamCredentials->setEnabled(!running);
 }
 
 void MainWindow::onRefresh()

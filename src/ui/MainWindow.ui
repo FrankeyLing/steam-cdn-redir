@@ -307,7 +307,7 @@
        <item>
         <widget class="QLabel" name="sidebarVersion">
          <property name="text">
-          <string>v1.0.0  ·  C++20 / Qt 6</string>
+          <string>v1.0.1  ·  C++20 / Qt 6</string>
          </property>
         </widget>
        </item>
@@ -749,6 +749,13 @@
                  <widget class="QPushButton" name="btnInstallCa">
                   <property name="text">
                    <string>安装本地 CA 证书</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="btnSteamCredentials">
+                  <property name="text">
+                   <string>Steam 凭据授权 / 管理</string>
                   </property>
                  </widget>
                 </item>
@@ -1589,7 +1596,7 @@
               <item>
                <widget class="QLabel" name="aboutName">
                 <property name="text">
-                 <string>Steam CDN Redirector 1.0.0</string>
+                 <string>Steam CDN Redirector 1.0.1</string>
                 </property>
                 <property name="role" stdset="0">
                  <string>aboutName</string>
