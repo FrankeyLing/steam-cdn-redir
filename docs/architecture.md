@@ -62,7 +62,10 @@ HTTPS 路径使用自签名本地 CA 生成的服务器证书，覆盖目标与 
 
 ## Token 流程
 
+仅在用户明确同意并二次选定账号后才执行：
+
 ```
+用户同意读取 → 列出本机可用 Steam 账号 → 用户选择账号（或选择不使用）
 local.vdf ConnectCache[CRC32(account) + "1"]
   → DPAPI 解密 refresh token
   → 明文 WebSocket 连接 Steam CM
@@ -75,7 +78,8 @@ local.vdf ConnectCache[CRC32(account) + "1"]
 - CM 连接当前接受未启用 channel 加密的 proto 帧；若未来 Steam 要求 channel 加密，需要在 `SteamTokenClient` 中增加 Crypto handshake（接口已集中在该类）。
 - `Multi` 压缩消息通过 Qt 内置 zlib 解压，不依赖外部程序。
 - 日志只记录账号名、目标主机、token 长度/可用性，不记录 token 明文或 refresh token。
-- 无凭据或未登录 Steam 时，需要 token 的目标自动跳过，不影响免 token 目标。
+- 未授权、未选择账号或未登录 Steam 时，程序不读取本机凭据，需要 token 的目标自动跳过，不影响免 token 目标。
+- `SteamTokenClient` 不在构造、`status()` 或 `getToken()` 中隐式读取凭据；`discoverAccounts()` 只在用户同意后调用，`useAccount()` 只激活所选账号，`clearAccount()` 立即清空内存中的凭据与 token 缓存。
 
 ## hosts 生命周期
 

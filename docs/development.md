@@ -42,6 +42,7 @@ ctest --test-dir build --output-on-failure
 | 参数 | 说明 |
 | --- | --- |
 | `--no-elevate` | 跳过 UAC 提权。GUI 需要写 hosts/安装 CA 时仍可能需要管理员权限 |
+| `--no-consent-prompt` | 不在启动时弹出首次 Steam 凭据授权询问（自动化/截图用） |
 | `--verbose` | 日志同时输出到 stderr（调试时使用） |
 | `--diagnose-token` | 用本机 Steam 凭据逐个诊断需要 token 的三个主机，打印 token 长度/前缀，不打印完整 token |
 | `--generate-certs` | 在数据目录生成/检查本地 CA 与服务器证书，输出证书目录后退出 |
@@ -49,6 +50,13 @@ ctest --test-dir build --output-on-failure
 | `--ui-smoke` | 打开窗口约 1.2 秒后自动退出，用于 UI 冒烟验证 |
 
 命令行参数在 `QApplication` 构造前用原始 `argc/argv` 判断是否需要提权；新增会改变启动流程的参数时，记得同步 `main.cpp` 中 `noElevate` 判断（否则会弹出 UAC 或参数在提权后失效）。
+
+### Steam 凭据授权契约
+
+- 默认不读取本机 Steam 凭据。首次启动时 `MainWindow` 先询问是否允许读取；同意后才调用 `ServiceController::discoverSteamAccounts()` 列出可用账号，再由 `QInputDialog` 让用户二次选择账号或“不使用 Steam 凭据”。
+- 选择结果（授权状态与账号名，不含任何 token）保存在 `QSettings`；右侧“Steam 凭据授权 / 管理”按钮可随时重新选择或撤销授权。
+- `SteamTokenClient` 只在显式调用 `discoverAccounts()` 时接触 `local.vdf`；`useAccount()` 激活所选账号，`clearAccount()` 清空内存中的凭据和 token 缓存。
+- `--screenshot`、`--ui-smoke`、`--no-consent-prompt` 不会弹授权对话框；`--diagnose-token` 是显式的诊断命令，会主动列出并使用最近一个本地账号。
 
 截图和 smoke 模式可能异步返回（Windows GUI 子系统），脚本中请检查文件生成而不是只看 PowerShell 立即返回。
 
@@ -100,7 +108,7 @@ ctest --test-dir build --output-on-failure
 - 资源：`resources/resources.qrc` 内嵌 `styles/app.qss`、`icons/app.svg`、`icons/chevron-down.svg`、`icons/check.svg`。修改 qrc 后重新构建以重新生成 rcc 数据。
 - 数据目录：`%LOCALAPPDATA%\SteamCdnRedirector`；测试或截图可用环境变量 `STEAM_CDN_REDIRECTOR_HOME` 指向临时目录。
 - 日志：`logs/app.log`，超过 2 MB 轮转为 `app.log.1`；UI 日志页保留最近 1000 条，`--verbose` 同时输出 stderr。
-- 日志不得输出 token、refresh token、证书私钥或解密后的凭据。
+- 日志不得输出 token、refresh token、证书私钥或解密后的凭据；未获用户同意时不得读取或解密 Steam 凭据。
 
 ## 性能与代码约束
 
