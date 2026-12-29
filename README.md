@@ -33,13 +33,12 @@ cmake -S . -B build -G Ninja `
 cmake --build build -j 8
 ```
 
-运行时需要 Qt 的 `bin` 目录在 `PATH` 中，或使用 `windeployqt` 部署后再分发：
+GitHub Release 提供两种 Windows 包：
 
-```powershell
-C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe --release build\SteamCdnRedirector.exe
-```
+- **便携版** `SteamCdnRedirector-1.0.1-win-x64-portable.zip`：解压即用，不写注册表或快捷方式。
+- **安装版** `SteamCdnRedirector-1.0.1-win-x64-setup.exe`：安装到 Program Files，注册开始菜单、可选桌面快捷方式和系统卸载条目。
 
-首次启动会请求管理员权限（写入 hosts / 安装 CA 需要），随后可按需点击“安装本地 CA 证书”。完整构建/开发约定见 [docs/development.md](docs/development.md)。
+首次启动会请求管理员权限（写入 hosts / 安装 CA 需要），随后可按需点击“安装本地 CA 证书”。完整构建/打包/开发约定见 [docs/development.md](docs/development.md)。
 
 ## 使用
 

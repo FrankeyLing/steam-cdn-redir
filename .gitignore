@@ -1,6 +1,8 @@
 # CMake build directories
 build/
 out/
+dist/
+build-release/
 cmake-build-*/
 CMakeUserPresets.json
 

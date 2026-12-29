@@ -121,13 +121,18 @@ ctest --test-dir build --output-on-failure
 
 ## 打包运行
 
-在目标机器需要 Qt 运行库。把 `build\SteamCdnRedirector.exe` 复制到空目录后执行：
+发布包有两种，均在 GitHub Release 提供：
+
+- **便携版** `SteamCdnRedirector-<version>-win-x64-portable.zip`：解压即用，不写注册表、不创建快捷方式。
+- **安装版** `SteamCdnRedirector-<version>-win-x64-setup.exe`：基于 NSIS，默认安装到 `%ProgramFiles%\SteamCdnRedirector`，注册开始菜单项、可选的桌面快捷方式以及“设置 → 应用 → 安装的应用”卸载条目；卸载时只删除安装目录与快捷方式，保留 `%LOCALAPPDATA%\SteamCdnRedirector` 中的用户数据。
+
+一键生成两个包（在已加载 MSVC 环境的 “x64 Native Tools Command Prompt for VS 2022” 中执行，需安装 NSIS 3.x）：
 
 ```powershell
-C:\Qt\6.8.3\msvc2022_64\bin\windeployqt.exe --release --no-translations .\dist\SteamCdnRedirector.exe
+powershell -ExecutionPolicy Bypass -File .\packaging\windows\build-release.ps1 -Version 1.0.1
 ```
 
-（实际部署时请确认 `--release` 与构建类型一致；`windeployqt` 会把所需的 Qt DLL 与插件放到同目录。）`--no-translations` 可省略，如果希望 Qt 自带对话框中文翻译随包部署。部署目录中不要把 `certs/`、`hosts.backup`、`logs/` 一并当应用文件分发；运行时数据在用户数据目录。
+脚本先复制 Release 可执行文件，调用 `windeployqt --release --compiler-runtime --no-translations` 部署 Qt 运行库和插件，生成便携版 zip，再调用 `packaging\windows\SteamCdnRedirector.nsi` 生成安装版 EXE。图标见 `packaging\windows\app.ico`。部署目录中不要把 `certs/`、`hosts.backup`、`logs/` 一并当应用文件分发；运行时数据在用户数据目录。
 
 调试 token 路径：
 
